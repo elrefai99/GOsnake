@@ -1,4 +1,3 @@
-// Package tui
 package tui
 
 import (
@@ -9,20 +8,42 @@ import (
 
 func (m Model) View() tea.View {
 	var view string
+
 	switch m.Page {
 	case views.Landing:
 		view = views.LandingView(m.Board, m.Mode)
+
 	case views.Game:
 		view = views.GameView(m.Snake, m.Apple, m.Board, m.Mode, m.Timer)
+
 	case views.Pause:
-		view = views.MessageView(m.Snake, m.Apple, m.Board, m.Mode, "Paused", "*Press p/space to resume the game*", tone.Charple, m.Timer)
+		view = views.MessageView(
+			m.Board,
+			"Paused",
+			"*Press p/space to resume the game*",
+			tone.Charple,
+		)
+
 	case views.Unplayable:
-		view = views.MessageView(m.Snake, m.Apple, m.Board, m.Mode, "Wrong Panel Size", "*Cant Change The Panel Size While Playing*", tone.Pom, m.Timer)
+		view = views.MessageView(
+			m.Board,
+			"Wrong Panel Size",
+			"*Cant Change The Panel Size While Playing*",
+			tone.Pom,
+		)
+
 	case views.End:
-		view = views.MessageView(m.Snake, m.Apple, m.Board, m.Mode, "Game Over", "*Press q to quit, r to restart*", tone.Pom, m.Timer)
+		view = views.MessageView(
+			m.Board,
+			"Game Over",
+			"*Press q to quit, r to restart*",
+			tone.Pom,
+		)
 	}
+
 	v := tea.NewView(view)
 	v.AltScreen = true
 	v.WindowTitle = "GOsnake"
+
 	return v
 }
