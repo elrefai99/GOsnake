@@ -1,4 +1,3 @@
-// Package board
 package board
 
 import (
@@ -12,30 +11,68 @@ type Position struct {
 	Y int
 }
 
+type Level int
+
+const (
+	Easy Level = iota
+	Hard
+	SuperHard
+)
+
 type Board struct {
-	Width     int
-	Height    int
-	OrgWidth  int
-	OrgHeight int
+	Width      int
+	Height     int
+	OrgWidth   int
+	OrgHeight  int
+	GridWidth  int
+	GridHeight int
+	Level      Level
 }
 
 func New() *Board {
-	return &Board{
-		Width:  10,
-		Height: 10,
+	b := &Board{}
+	b.SetLevel(Easy)
+	return b
+}
+
+func (b *Board) SetLevel(level Level) {
+	switch level {
+	case Easy:
+		b.GridWidth = 24
+		b.GridHeight = 24
+	case Hard:
+		b.GridWidth = 55
+		b.GridHeight = 55
+	case SuperHard:
+		b.GridWidth = 100
+		b.GridHeight = 100
+	default:
+		level = Easy
+		b.GridWidth = 24
+		b.GridHeight = 24
+	}
+
+	b.Level = level
+}
+
+func (b *Board) LevelName() string {
+	switch b.Level {
+	case Easy:
+		return "Easy"
+	case Hard:
+		return "Hard"
+	case SuperHard:
+		return "Super Hard"
+	default:
+		return "Easy"
 	}
 }
 
 func (b *Board) GetRandomPos() Position {
-	x := 0
-	if b.Width%2 == 0 {
-		x = (rand.Intn(b.Width/2-2) + 1)
-	} else {
-		x = (rand.Intn(b.Width/2-1) + 1)
+	return Position{
+		X: rand.Intn(b.GridWidth) + 1,
+		Y: rand.Intn(b.GridHeight) + 1,
 	}
-	y := rand.Intn(b.Height-3) + 1
-	pos := Position{x, y}
-	return pos
 }
 
 func (b *Board) SetBoardDimensions(dimensions tea.WindowSizeMsg) {
@@ -43,23 +80,24 @@ func (b *Board) SetBoardDimensions(dimensions tea.WindowSizeMsg) {
 	b.Width = dimensions.Width
 }
 
-func (b *Board) SetOrgBoardDimensions(Height, Width int) {
-	b.OrgHeight = Height
-	b.OrgWidth = Width
+func (b *Board) SetOrgBoardDimensions(height, width int) {
+	b.OrgHeight = height
+	b.OrgWidth = width
 }
 
 func CheckBoundries(pos Position, maxH, maxW int) (xBoundry bool, yBoundry bool) {
-	return pos.X == (maxW/2) || pos.X == 0, pos.Y == (maxH-2) || pos.Y == 0
+	return pos.X < 1 || pos.X > maxW,
+		pos.Y < 1 || pos.Y > maxH
 }
 
 func CalcRightBoundry(maxW int) int {
 	if maxW%2 == 0 {
 		return (maxW / 2) - 1
-	} else {
-		return (maxW / 2)
 	}
+
+	return maxW / 2
 }
 
 func CheckPanelSize(nowH, nowW, orgH, orgW int) bool {
-	return nowH == orgH && nowW == orgW
+	return nowH >= orgH && nowW >= orgW
 }

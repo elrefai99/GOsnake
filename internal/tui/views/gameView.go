@@ -1,4 +1,3 @@
-// Package views
 package views
 
 import (
@@ -19,7 +18,8 @@ func GameView(
 	Mode utility.Mode,
 	Timer *utility.Timer,
 ) string {
-	return titleComponent(Board, Apple, Mode, Timer) + snakeBoardComponent(Snake, Apple, Board)
+	return titleComponent(Board, Apple, Mode, Timer) +
+		snakeBoardComponent(Snake, Apple, Board)
 }
 
 func snakeBoardComponent(
@@ -36,26 +36,44 @@ func snakeBoardComponent(
 			tone.Charple,
 			tone.Sriracha,
 		).
-		BorderTop(true).BorderBottom(true).BorderRight(true).BorderLeft(true).
-		Width(int(Board.Width)).Height(int(Board.Height - 1))
+		BorderTop(true).
+		BorderBottom(true).
+		BorderRight(true).
+		BorderLeft(true).
+		Width(Board.GridWidth * 2).
+		Height(Board.GridHeight)
+
 	var boardGame strings.Builder
-	for y := 1; y < Board.Height-2; y++ {
+
+	for y := 1; y <= Board.GridHeight; y++ {
 		var line strings.Builder
-		for x := 1; x < (Board.Width / 2); x++ {
+
+		for x := 1; x <= Board.GridWidth; x++ {
 			curr := board.Position{X: x, Y: y}
+
 			if ok, val := Snake.CheckPosBody(curr); ok {
-				line.WriteString(lipgloss.NewStyle().Foreground(Snake.BodyColor[val]).Render(snakeShape))
+				line.WriteString(
+					lipgloss.NewStyle().
+						Foreground(Snake.BodyColor[val]).
+						Render(snakeShape),
+				)
 			} else if Apple.Pos == curr {
-				line.WriteString(lipgloss.NewStyle().Foreground(Apple.Color).Render(appleShape))
+				line.WriteString(
+					lipgloss.NewStyle().
+						Foreground(Apple.Color).
+						Render(appleShape),
+				)
 			} else {
 				line.WriteString(emptyShape + emptyShape)
 			}
 		}
+
 		boardGame.WriteString(line.String())
-		if y != Board.Height-3 {
+
+		if y != Board.GridHeight {
 			boardGame.WriteString("\n")
 		}
 	}
-	board := lipgloss.NewStyle().SetString(boardGame.String())
-	return border.Render(board.String())
+
+	return border.Render(boardGame.String())
 }
